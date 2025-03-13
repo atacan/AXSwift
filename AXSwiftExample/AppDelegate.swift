@@ -14,6 +14,29 @@ class ApplicationDelegate: NSObject, NSApplicationDelegate {
         if let application = NSWorkspace.shared.frontmostApplication {
             NSLog("localizedName: \(String(describing: application.localizedName)), processIdentifier: \(application.processIdentifier)")
             let uiApp = Application(application)!
+            
+            // Example usage of AccessibilityTraverser
+            let config = AccessibilityTraverser.FilterConfig(
+                roles: [.button, .staticText, .textField], // Look for buttons, static text, and text fields
+                actions: [.press], // Look for elements that can be pressed
+                textAttributes: [.title, .description, .value] // Extract text from these attributes
+            )
+            
+            if let mainWindow = try? uiApp.windows()?.first, let window = mainWindow {
+                do {
+                    let results = try AccessibilityTraverser.traverse(element: window, config: config)
+                    NSLog("Found \(results.count) matching elements:")
+                    for result in results {
+                        NSLog("Text: \(result.text)")
+                        NSLog("Attribute: \(result.attribute)")
+                        NSLog("Role: \(try? result.element.role()?.rawValue ?? "unknown")")
+                        NSLog("---")
+                    }
+                } catch {
+                    NSLog("Error traversing accessibility tree: \(error)")
+                }
+            }
+            
             NSLog("windows: \(String(describing: try! uiApp.windows()))")
             NSLog("attributes: \(try! uiApp.attributes())")
             NSLog("at 0,0: \(String(describing: try! uiApp.elementAtPosition(0, 0)))")
